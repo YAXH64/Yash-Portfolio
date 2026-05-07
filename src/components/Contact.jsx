@@ -1,18 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import emailjs from '@emailjs/browser';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const SERVICE_ID  = 'service_ykmasid';
+const TEMPLATE_ID = 'template_37kjljq';
+const PUBLIC_KEY  = 'WBxRv61G04n4sgYgK';
+
 const SOCIALS = [
   {
-    pid: 'P001', name: 'GitHub', handle: 'github.com/yaxh64',
-    href: 'https://github.com/yaxh64', status: 'ACTIVE',
+    pid: 'P001', name: 'GitHub', handle: 'github.com/YAXH64',
+    href: 'https://github.com/YAXH64', status: 'ACTIVE',
     icon: (<svg viewBox="0 0 19 19" fill="currentColor" className="w-5 h-5"><path fillRule="evenodd" d="M9.356 1.85C5.05 1.85 1.57 5.356 1.57 9.694a7.84 7.84 0 0 0 5.324 7.44c.387.079.528-.168.528-.376 0-.182-.013-.805-.013-1.454-2.165.467-2.616-.935-2.616-.935-.349-.91-.864-1.143-.864-1.143-.71-.48.051-.48.051-.48.787.051 1.2.805 1.2.805.695 1.194 1.817.857 2.268.649.064-.507.27-.857.49-1.052-1.728-.182-3.545-.857-3.545-3.87 0-.857.31-1.558.8-2.104-.078-.195-.349-1 .077-2.078 0 0 .657-.208 2.14.805a7.5 7.5 0 0 1 1.946-.26c.657 0 1.328.092 1.946.26 1.483-1.013 2.14-.805 2.14-.805.426 1.078.155 1.883.078 2.078.502.546.799 1.247.799 2.104 0 3.013-1.818 3.675-3.558 3.87.284.247.528.714.528 1.454 0 1.052-.012 1.896-.012 2.156 0 .208.142.455.528.377a7.84 7.84 0 0 0 5.324-7.441c.013-4.338-3.48-7.844-7.773-7.844" clipRule="evenodd"/></svg>),
   },
   {
-    pid: 'P002', name: 'LinkedIn', handle: 'linkedin.com/in/yashyadav-dev',
-    href: 'https://linkedin.com/in/yashyadav-dev', status: 'ACTIVE',
+    pid: 'P002', name: 'LinkedIn', handle: 'linkedin.com/in/yashyadav',
+    href: 'https://linkedin.com/in/yashyadav', status: 'ACTIVE',
     icon: (<svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>),
   },
   {
@@ -22,36 +27,14 @@ const SOCIALS = [
   },
 ];
 
-function TermInput({ id, label, type = 'text', textarea = false, required = false, rows = 4 }) {
-  const [focused, setFocused] = useState(false);
-  const [filled,  setFilled]  = useState(false);
-  const Tag = textarea ? 'textarea' : 'input';
-
-  return (
-    <div className="relative">
-      <label htmlFor={id}
-        className={`block text-xs tracking-[0.2em] uppercase mb-2 transition-colors duration-200 ${focused ? 'text-[var(--red)]' : 'text-[var(--dim)]'}`}
-      >
-        <span className="text-[var(--red)] mr-1">$</span>{label}
-      </label>
-      <Tag
-        id={id} type={type} required={required} rows={textarea ? rows : undefined}
-        onFocus={() => setFocused(true)}
-        onBlur={e => { setFocused(false); setFilled(e.target.value.length > 0); }}
-        className={`w-full bg-transparent border-b text-[var(--bright)] text-sm py-2.5 outline-none resize-none transition-colors duration-200 placeholder-[var(--dim)] ${focused ? 'border-[var(--red)]' : filled ? 'border-[var(--mid)]' : 'border-[var(--border)]'}`}
-        style={{ fontFamily: 'var(--mono)' }}
-        placeholder={`enter ${label.toLowerCase()}...`}
-      />
-      {focused && <span className="absolute right-0 bottom-2.5 text-[var(--red)] blink text-sm pointer-events-none">_</span>}
-    </div>
-  );
-}
-
 export default function Contact() {
   const sectionRef = useRef(null);
   const leftRef    = useRef(null);
   const rightRef   = useRef(null);
-  const [sent, setSent] = useState(false);
+  const formRef    = useRef(null);
+  const [sent,    setSent]    = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error,   setError]   = useState('');
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -64,10 +47,22 @@ export default function Contact() {
     return () => ctx.revert();
   }, []);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSent(true);
-    setTimeout(() => setSent(false), 4000);
+    setSending(true);
+    setError('');
+
+    try {
+      await emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, formRef.current, PUBLIC_KEY);
+      setSent(true);
+      formRef.current.reset();
+      setTimeout(() => setSent(false), 6000);
+    } catch (err) {
+      console.error('EmailJS error:', err);
+      setError('Failed to send. Please try again or email directly.');
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -77,7 +72,8 @@ export default function Contact() {
       className="relative w-full bg-[var(--bg)] grid-bg overflow-hidden pt-24 pb-0 px-6 md:px-12 lg:px-20"
       style={{ fontFamily: 'var(--mono)' }}
     >
-      <div className="absolute top-1/3 left-1/4 w-[400px] h-[300px] rounded-full blur-[140px] pointer-events-none opacity-10"
+      <div
+        className="absolute top-1/3 left-1/4 w-[400px] h-[300px] rounded-full blur-[140px] pointer-events-none opacity-10"
         style={{ background: 'radial-gradient(ellipse, var(--red) 0%, transparent 70%)' }}
       />
 
@@ -89,7 +85,6 @@ export default function Contact() {
         <div className="h-px flex-1 bg-[var(--border)]" />
       </div>
 
-      {/* ── BOTH cols stretch to same height ── */}
       <div className="max-w-[90rem] mx-auto grid grid-cols-1 lg:grid-cols-[400px_1fr] gap-10 lg:gap-16 items-stretch">
 
         {/* ── LEFT ── */}
@@ -116,7 +111,9 @@ export default function Contact() {
               <span>PID</span><span>PROCESS</span><span className="text-right">STAT</span>
             </div>
             {SOCIALS.map(s => (
-              <a key={s.pid} href={s.href}
+              <a
+                key={s.pid}
+                href={s.href}
                 target={s.name !== 'Email' ? '_blank' : undefined}
                 rel="noopener noreferrer"
                 className="grid grid-cols-[2.5rem_1fr_3.5rem] gap-3 items-center py-3.5 border-b border-[var(--border)] group hover:bg-[#0d0d0d] transition-colors duration-150"
@@ -137,17 +134,17 @@ export default function Contact() {
             ))}
           </div>
 
-          {/* availability — flex-1 so it fills remaining left height */}
+          {/* availability — flex-1 fills remaining height */}
           <div className="border border-[var(--border)] bg-[var(--bg2)] p-5 flex-1 flex flex-col">
             <p className="text-xs text-[var(--dim)] tracking-widest mb-4">// availability.status</p>
             <div className="space-y-3 flex-1">
               {[
-                { k: 'freelance',     v: 'true',           red: true },
-                { k: 'full_time',     v: 'open_to',        red: true },
-                { k: 'response_time', v: '"within 24h"'              },
-                { k: 'timezone',      v: '"IST (UTC+5:30)"'          },
-                { k: 'preferred',     v: '"Frontend / Full-Stack"'   },
-                { k: 'collab_type',   v: '"Remote / Hybrid"'         },
+                { k: 'freelance',     v: 'true',                    red: true },
+                { k: 'full_time',     v: 'open_to',                 red: true },
+                { k: 'response_time', v: '"within 24h"'                       },
+                { k: 'timezone',      v: '"IST (UTC+5:30)"'                   },
+                { k: 'preferred',     v: '"Frontend / Full-Stack"'            },
+                { k: 'collab_type',   v: '"Remote / Hybrid"'                  },
               ].map(row => (
                 <p key={row.k} className="text-sm">
                   <span className="text-blue-400">"{row.k}"</span>
@@ -159,11 +156,11 @@ export default function Contact() {
           </div>
         </div>
 
-        {/* ── RIGHT: form stretches to fill full height of left col ── */}
+        {/* ── RIGHT: form ── */}
         <div ref={rightRef} className="flex flex-col">
           <div className="border border-[var(--border)] bg-[var(--bg2)] p-6 md:p-8 flex flex-col flex-1">
 
-            {/* terminal bar */}
+            {/* terminal title bar */}
             <div className="flex items-center gap-2 mb-7 pb-4 border-b border-[var(--border)]">
               <div className="flex gap-1.5">
                 <div className="w-3 h-3 rounded-full bg-[#333]" />
@@ -174,56 +171,119 @@ export default function Contact() {
             </div>
 
             {sent ? (
-              <div className="flex-1 flex flex-col items-center justify-center text-center gap-4">
-                <span className="text-[var(--red)] text-3xl font-black" style={{ fontFamily: 'var(--display)' }}>MSG_SENT ✓</span>
+              /* success state */
+              <div className="flex-1 flex flex-col items-center justify-center text-center gap-5">
+                <div className="w-16 h-16 rounded-full border-2 border-green-500 flex items-center justify-center">
+                  <span className="text-green-500 text-2xl">✓</span>
+                </div>
+                <span className="text-green-400 text-2xl font-black" style={{ fontFamily: 'var(--display)' }}>
+                  MSG_SENT
+                </span>
                 <p className="text-sm text-[var(--dim)] tracking-widest">
-                  <span className="text-[var(--red)] mr-1">$</span>Message transmitted. I'll respond within 24h.
+                  <span className="text-[var(--red)] mr-1">$</span>
+                  Message transmitted. I'll respond within 24h.
                 </p>
                 <span className="text-sm text-[var(--dim)] blink">_</span>
               </div>
             ) : (
-              /* form fills full height of the card */
-              <form onSubmit={handleSubmit} className="flex flex-col gap-6 flex-1">
+              <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-6 flex-1">
                 <p className="text-xs text-[var(--dim)] tracking-widest">
                   <span className="text-[var(--red)]">$</span> ./init_contact.sh
                 </p>
 
+                {/* name + email row */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <TermInput id="name"  label="name"  required />
-                  <TermInput id="email" label="email" type="email" required />
+                  <div className="flex flex-col gap-2">
+                    <label htmlFor="from_name" className="text-xs tracking-[0.2em] uppercase text-[var(--dim)]">
+                      <span className="text-[var(--red)] mr-1">$</span>name
+                    </label>
+                    <input
+                      id="from_name"
+                      name="from_name"
+                      type="text"
+                      required
+                      placeholder="enter name..."
+                      className="w-full bg-transparent border-b border-[var(--border)] text-[var(--bright)] text-sm py-2.5 outline-none placeholder-[var(--dim)] focus:border-[var(--red)] transition-colors duration-200"
+                      style={{ fontFamily: 'var(--mono)' }}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <label htmlFor="from_email" className="text-xs tracking-[0.2em] uppercase text-[var(--dim)]">
+                      <span className="text-[var(--red)] mr-1">$</span>email
+                    </label>
+                    <input
+                      id="from_email"
+                      name="from_email"
+                      type="email"
+                      required
+                      placeholder="enter email..."
+                      className="w-full bg-transparent border-b border-[var(--border)] text-[var(--bright)] text-sm py-2.5 outline-none placeholder-[var(--dim)] focus:border-[var(--red)] transition-colors duration-200"
+                      style={{ fontFamily: 'var(--mono)' }}
+                    />
+                  </div>
                 </div>
 
-                <TermInput id="subject" label="subject" />
-
-                {/* message textarea grows to fill remaining space */}
-                <div className="flex-1 flex flex-col">
-                  <label htmlFor="message"
-                    className="block text-xs tracking-[0.2em] uppercase mb-2 text-[var(--dim)]"
-                  >
-                    <span className="text-[var(--red)] mr-1">$</span>message
+                {/* subject */}
+                <div className="flex flex-col gap-2">
+                  <label htmlFor="subject" className="text-xs tracking-[0.2em] uppercase text-[var(--dim)]">
+                    <span className="text-[var(--red)] mr-1">$</span>subject
                   </label>
-                  <textarea
-                    id="message" required
-                    className="flex-1 w-full bg-[#0a0a0a] border border-[var(--border)] text-[var(--bright)] text-sm p-3 outline-none resize-none transition-colors duration-200 placeholder-[var(--dim)] focus:border-[var(--red)] min-h-[140px]"
+                  <input
+                    id="subject"
+                    name="subject"
+                    type="text"
+                    placeholder="enter subject..."
+                    className="w-full bg-transparent border-b border-[var(--border)] text-[var(--bright)] text-sm py-2.5 outline-none placeholder-[var(--dim)] focus:border-[var(--red)] transition-colors duration-200"
                     style={{ fontFamily: 'var(--mono)' }}
-                    placeholder="enter message..."
                   />
                 </div>
 
-                {/* highlighted submit button */}
+                {/* message — grows to fill space */}
+                <div className="flex flex-col gap-2 flex-1">
+                  <label htmlFor="message" className="text-xs tracking-[0.2em] uppercase text-[var(--dim)]">
+                    <span className="text-[var(--red)] mr-1">$</span>message
+                  </label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    required
+                    placeholder="enter message..."
+                    className="flex-1 w-full bg-[#0a0a0a] border border-[var(--border)] text-[var(--bright)] text-sm p-3 outline-none resize-none focus:border-[var(--red)] transition-colors duration-200 placeholder-[var(--dim)] min-h-[120px]"
+                    style={{ fontFamily: 'var(--mono)' }}
+                  />
+                </div>
+
+                {/* error message */}
+                {error && (
+                  <p className="text-xs text-[var(--red)] tracking-widest">
+                    ✗ {error}
+                  </p>
+                )}
+
+                {/* submit button */}
                 <button
                   type="submit"
-                  className="group relative w-full py-4 bg-[var(--red)] text-black text-sm tracking-[0.2em] uppercase font-black hover:bg-white transition-colors duration-200 overflow-hidden shadow-[0_0_24px_rgba(255,45,45,0.4)]"
+                  disabled={sending}
+                  className="group relative w-full py-4 bg-[var(--red)] text-black text-sm tracking-[0.2em] uppercase font-black hover:bg-white transition-colors duration-200 overflow-hidden shadow-[0_0_24px_rgba(255,45,45,0.4)] disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700" />
                   <span className="relative flex items-center justify-center gap-3">
-                    execute_send()
-                    <span className="group-hover:translate-x-1 transition-transform duration-200">→</span>
+                    {sending ? (
+                      <>
+                        <span className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                        sending...
+                      </>
+                    ) : (
+                      <>
+                        execute_send()
+                        <span className="group-hover:translate-x-1 transition-transform duration-200">→</span>
+                      </>
+                    )}
                   </span>
                 </button>
 
                 <p className="text-xs text-[var(--dim)] tracking-widest text-center">
-                  // encrypted · no spam · reply within 24h
+                  // powered by EmailJS · no spam · reply within 24h
                 </p>
               </form>
             )}
