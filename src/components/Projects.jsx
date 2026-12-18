@@ -87,7 +87,7 @@ const PROJECTS = [
     statLabel: 'DEPLOYED',
     img: imgPortfolio,
     href:  'https://github.com/YAXH64/Yash-Portfolio',
-    demo:  'https://yashyadavdev.vercel.app',
+    demo:  'https://yashyadav.xyz/',
     blend: 'brightness-75',
     accent:'#22c55e',
   },
@@ -266,7 +266,7 @@ export default function Projects() {
           <span>ID</span><span>NAME</span><span>TYPE</span><span>STACK</span><span className="text-right">YEAR</span>
         </div>
         <div className="hidden md:block mb-10">
-          {PROJECTS.map((p, i) => (
+          {PROJECTS.map((p) => (
             <a
               key={p.id}
               href={p.demo || p.href}

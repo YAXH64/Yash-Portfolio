@@ -19,8 +19,8 @@ const SKILLS = [
 ];
 
 const FACTS = [
-  { key: 'name',       val: '"Yash Yadav"' },
-  { key: 'role',       val: '"Frontend Developer"' },
+  { key: 'name',       val: '"Yash Nishikant Yadav"' },
+  { key: 'role',       val: '"Software Developer"' },
   { key: 'location',   val: '"Pune, India"' },
   { key: 'available',  val: 'true',   red: true },
   { key: 'projects',   val: '4' },
@@ -134,7 +134,7 @@ export default function About() {
             onMouseMove={handleMove}
             onMouseLeave={handleLeave}
           >
-            <img src={imgMan} alt="Yash"
+            <img src={imgMan} alt="Portrait of Yash Nishikant Yadav"
               className="absolute inset-0 w-full h-full object-cover object-top grayscale brightness-50 transition-transform duration-700 group-hover:scale-105"
             />
             <div ref={maskRef} className="absolute inset-0"
@@ -184,10 +184,11 @@ export default function About() {
               <div className="h-px flex-1 bg-[var(--border)]" />
             </div>
             <p className="text-[var(--bright)] text-base leading-[1.9]">
-              I'm a <span className="text-[var(--red)]">Frontend Developer</span> from Pune, India who
-              obsesses over the intersection of{' '}
-              <span className="text-[var(--white)]">design and engineering</span>.
-              I build interfaces that feel alive — pixel-precise, fast, and impossible to ignore.
+              I'm <span className="text-[var(--white)]">Yash Nishikant Yadav</span>, a
+              <span className="text-[var(--red)]"> software developer</span> from Pune, India.
+              I focus on the intersection of{' '}
+              <span className="text-[var(--white)]">design and engineering</span>, building
+              polished interfaces and practical full-stack applications.
             </p>
             <p className="text-[var(--mid)] text-base leading-[1.9] mt-4">
               From fine-tuning Vision Transformers at ~92% accuracy to building real-time emergency

@@ -163,7 +163,7 @@ export default function Hero() {
           {/* label */}
           <div className="flex items-center gap-3 mb-5">
             <div className="w-8 h-px bg-[var(--red)]" />
-            <span className="text-xs text-[var(--red)] tracking-[0.3em] uppercase">frontend.developer</span>
+            <span className="text-xs text-[var(--red)] tracking-[0.3em] uppercase">Yash Nishikant Yadav · Software Developer</span>
           </div>
 
           {/* name */}
@@ -212,7 +212,7 @@ export default function Hero() {
             </a>
             {/* Secondary — white border, clearly a button */}
             <a
-              href="https://github.com/yashyadav"
+              href="https://github.com/YAXH64"
               target="_blank"
               rel="noopener noreferrer"
               className="group flex items-center gap-3 px-8 py-4 border-2 border-[var(--white)] text-[var(--white)] text-sm tracking-[0.15em] uppercase font-bold hover:bg-white hover:text-black transition-all duration-200"

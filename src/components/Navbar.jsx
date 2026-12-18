@@ -95,7 +95,7 @@ export default function Navbar() {
 
           {/* desktop links */}
           <div className="hidden md:flex items-center">
-            {NAV_LINKS.map((l, i) => (
+            {NAV_LINKS.map((l) => (
               <a
                 key={l.name}
                 href={l.href}
@@ -159,7 +159,7 @@ export default function Navbar() {
           </a>
         ))}
         <a
-          href="mailto:yashyadav1.dev@email.com"
+          href="mailto:yashyadav1.dev@gmail.com"
           className="mt-8 flex items-center justify-center gap-2 py-4 border border-[var(--red-border)] text-[var(--red)] text-xs tracking-widest uppercase hover:bg-[var(--red-glow)] transition-all"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-[var(--red)] animate-pulse" />
